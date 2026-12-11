@@ -44,6 +44,13 @@ local defaults = {
     zellij = true, -- <C-h/j/k/l> across Zellij panes, only inside Zellij
   },
 
+  -- What `just upgrade` does after `git pull`.
+  upgrade = {
+    plugins = true, -- install, clean and update plugins within AstroNvim's pins
+    tools = true, -- update the Mason tools
+    acp = true, -- update claude-agent-acp, only while features.ai is on
+  },
+
   -- Plugins to turn off, by "owner/repo", including AstroNvim's own.
   disable = {},
 
@@ -86,6 +93,15 @@ end
 if type(user.features) == "table" then
   for key in pairs(user.features) do
     if defaults.features[key] == nil then report("unknown feature " .. tostring(key), vim.log.levels.WARN) end
+  end
+end
+if type(user.upgrade) == "table" then
+  for key, value in pairs(user.upgrade) do
+    if defaults.upgrade[key] == nil then
+      report("unknown upgrade step " .. tostring(key), vim.log.levels.WARN)
+    elseif type(value) ~= "boolean" then
+      report("upgrade." .. key .. " must be true or false", vim.log.levels.WARN)
+    end
   end
 end
 

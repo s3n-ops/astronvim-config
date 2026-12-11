@@ -104,12 +104,35 @@ releases older than a week and runs no build scripts of dependencies, which
 keeps out most supply chain attacks on fresh releases. npm has no such age
 limit, and the standalone release archives carry no attestation to verify.
 
+## Upgrade
+
+From any directory, through the link that `just install` made:
+
+```sh
+just -f ~/.config/nvim/justfile upgrade
+```
+
+It runs `git pull --ff-only` in the clone and stops there if the pull cannot
+fast-forward. Then it runs the steps switched on in `lua/local.lua`, all on
+by default:
+
+```lua
+return {
+  upgrade = { plugins = true, tools = true, acp = false },
+}
+```
+
+`plugins` installs, removes and updates plugins within AstroNvim's pins,
+`tools` updates the Mason tools, and `acp` runs `just install-acp` while
+`features.ai` is on.
+
 ## Recipes
 
 | Recipe | What it does |
 |---|---|
 | `just install` | Link the config, create `lua/local.lua`, install plugins and tools |
 | `just doctor` | List required, recommended and language tools |
+| `just upgrade` | `git pull`, then update plugins, tools and claude-agent-acp |
 | `just update` | Update plugins within the versions AstroNvim pins |
 | `just install-acp` | Optional: claude-agent-acp for the AI assistant, via pnpm |
 | `just check` | stylua, selene, Lua syntax check, gitleaks |

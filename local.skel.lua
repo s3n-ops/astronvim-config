@@ -25,6 +25,9 @@ return {
   --   zellij = false,
   -- },
 
+  -- Steps of `just upgrade` after `git pull`:
+  -- upgrade = { plugins = true, tools = true, acp = false },
+
   -- Turn plugins off, by "owner/repo":
   -- disable = { "folke/zen-mode.nvim" },
 
