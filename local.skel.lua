@@ -15,18 +15,14 @@ return {
   -- Behind a proxy or where only approved binaries may run:
   -- mason_install = false,
 
-  -- Optional modules. Claude Code (the default AI adapter) needs
-  -- claude-agent-acp on PATH and CLAUDE_CODE_OAUTH_TOKEN from
-  -- `claude setup-token`:
+  -- Optional modules:
   -- features = {
-  --   ai = { enabled = true },
-  --   -- ai = { enabled = true, adapter = "codex" },
   --   tts = false,
   --   zellij = false,
   -- },
 
   -- Steps of `just upgrade` after `git pull`:
-  -- upgrade = { plugins = true, tools = true, acp = false },
+  -- upgrade = { plugins = true, tools = false },
 
   -- Turn plugins off, by "owner/repo":
   -- disable = { "folke/zen-mode.nvim" },
