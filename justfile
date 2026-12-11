@@ -63,6 +63,39 @@ install:
 update:
     NVIM_APPNAME="{{ appname }}" nvim --headless "+Lazy! update" +qa
 
+# `git pull --ff-only` stops on local changes instead of merging. The steps
+# after it are read from lua/settings.lua, which applies lua/local.lua with
+# its checks; --clean keeps the plugins from loading for that.
+# Pull this clone, then update plugins, tools and claude-agent-acp.
+upgrade:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    cd '{{ justfile_directory() }}'
+    git pull --ff-only
+    plugins=false tools=false acp=false ai=false
+    while IFS='=' read -r key value; do
+        case "$key=$value" in
+            plugins=true | tools=true | acp=true | ai=true) printf -v "$key" true ;;
+        esac
+    done < <(NVIM_APPNAME="{{ appname }}" nvim --clean --headless --cmd 'set rtp^={{ justfile_directory() }}' \
+        -c 'lua local s = require "settings"; for _, k in ipairs { "plugins", "tools", "acp" } do io.write(k, "=", tostring(s.upgrade[k] == true), "\n") end; io.write("ai=", tostring(s.on "ai"), "\n")' \
+        -c qa 2>/dev/null)
+    if [[ "$plugins" == true ]]; then
+        echo "Updating plugins ..."
+        NVIM_APPNAME="{{ appname }}" nvim --headless "+Lazy! sync" "+{{ ts_wait }}" +qa
+    fi
+    if [[ "$tools" == true ]]; then
+        # nvim leaves its last line open.
+        printf '\nUpdating language tools with Mason ...\n'
+        NVIM_APPNAME="{{ appname }}" nvim --headless "+MasonToolsUpdateSync" +qa \
+            || echo "Some Mason tools failed. See :Mason." >&2
+    fi
+    if [[ "$acp" == true && "$ai" == true ]]; then
+        just --justfile '{{ justfile() }}' install-acp || echo "claude-agent-acp was not updated." >&2
+    fi
+    printf '\n'
+    echo "Done. Steps: plugins=$plugins tools=$tools acp=$([[ "$ai" == true ]] && echo "$acp" || echo "off (features.ai)")"
+
 # pnpm takes only releases older than a week (10080 minutes) and does not
 # run build scripts of dependencies. See README, AI assistant.
 # Optional: install claude-agent-acp for features.ai.
