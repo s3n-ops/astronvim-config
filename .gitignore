@@ -10,7 +10,6 @@
 !/init.lua
 !/lua/
 !/lua/**
-!/lazy-lock.json
 !/local.skel.lua
 
 !/justfile

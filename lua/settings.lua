@@ -47,7 +47,7 @@ local defaults = {
   -- Plugins to turn off, by "owner/repo", including AstroNvim's own.
   disable = {},
 
-  -- Extra lazy.nvim specs for this machine only. Not in lazy-lock.json.
+  -- Extra lazy.nvim specs for this machine only.
   extra = {},
 }
 

@@ -7,10 +7,14 @@ config_home := env_var_or_default("XDG_CONFIG_HOME", env_var("HOME") / ".config"
 data_home := env_var_or_default("XDG_DATA_HOME", env_var("HOME") / ".local/share")
 target := config_home / appname
 
+# Installs the parsers AstroNvim and the language packs ask for and waits for
+# them, up to ten minutes. A parser already being built is waited for.
+ts_wait := "lua local ok, ts = pcall(require, 'nvim-treesitter') if ok then ts.install(require('astrocore').config.treesitter.ensure_installed or {}, { summary = true }):wait(600000) end"
+
 _default:
     @just --list --unsorted
 
-# Link this clone as the Neovim config, create lua/local.lua and install the plugins from lazy-lock.json.
+# Link this clone as the Neovim config, create lua/local.lua and install the plugins.
 install:
     #!/usr/bin/env bash
     set -euo pipefail
@@ -40,23 +44,24 @@ install:
         echo "  created       lua/local.lua (from local.skel.lua)"
     fi
 
-    echo "Installing plugins from lazy-lock.json ..."
-    NVIM_APPNAME="{{ appname }}" nvim --headless "+Lazy! restore" +qa
+    # The first start installs AstroNvim, the plugin versions it pins, and
+    # the plugins of this config. AstroNvim then builds the treesitter
+    # parsers in the background; quitting at once would cut them off.
+    echo "Installing plugins ..."
+    NVIM_APPNAME="{{ appname }}" nvim --headless "+{{ ts_wait }}" +qa
     # Mason downloads from GitHub. A blocked download must not fail the
     # install: the editor works without the tool, `just doctor` names it.
     echo "Installing language tools with Mason ..."
     NVIM_APPNAME="{{ appname }}" nvim --headless "+MasonToolsInstallSync" +qa \
         || echo "Some Mason tools failed. Run 'just doctor' and see :Mason." >&2
+    # Mason may have just brought the tree-sitter CLI the parsers need.
+    echo "Installing treesitter parsers ..."
+    NVIM_APPNAME="{{ appname }}" nvim --headless "+{{ ts_wait }}" +qa
     echo "Done. Start with: $([[ "{{ appname }}" == nvim ]] && echo nvim || echo "NVIM_APPNAME={{ appname }} nvim")"
 
-# Set the plugins to the versions in lazy-lock.json.
-restore:
-    NVIM_APPNAME="{{ appname }}" nvim --headless "+Lazy! restore" +qa
-
-# Update the plugins and show the lockfile change to commit.
+# Update the plugins, within the versions AstroNvim pins.
 update:
     NVIM_APPNAME="{{ appname }}" nvim --headless "+Lazy! update" +qa
-    git --no-pager diff --stat -- lazy-lock.json
 
 # Show which required and optional tools are present. Reports, never fails on a missing language tool.
 doctor:
@@ -197,7 +202,7 @@ smoke:
     git ls-files --cached --others --exclude-standard -z | rsync -a --from0 --files-from=- ./ "$tmp/config/smoke/"
     export XDG_CONFIG_HOME="$tmp/config" XDG_DATA_HOME="$tmp/share" XDG_STATE_HOME="$tmp/state" XDG_CACHE_HOME="$tmp/cache"
     export NVIM_APPNAME=smoke
-    nvim --headless "+Lazy! restore" +qa
+    nvim --headless "+{{ ts_wait }}" +qa
     # Starts once more with the plugins in place and fails on any error message.
     out="$(nvim --headless +'lua vim.defer_fn(function() vim.cmd "qa" end, 3000)' 2>&1)"
     if grep -qiE 'error|E[0-9]+:' <<<"$out"; then
