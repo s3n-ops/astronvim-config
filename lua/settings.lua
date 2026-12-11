@@ -35,11 +35,6 @@ local defaults = {
 
   -- Optional modules of this config. true/false, or a table with `enabled`.
   features = {
-    -- AI assistant (CodeCompanion over ACP). Needs the adapter's command on
-    -- PATH. adapter: a CodeCompanion ACP preset, e.g. "claude_code",
-    -- "codex", "gemini_cli", "opencode".
-    -- command: overrides the preset's binary.
-    ai = { enabled = false, adapter = "claude_code" },
     tts = true, -- read the visual selection aloud, needs spd-say
     zellij = true, -- <C-h/j/k/l> across Zellij panes, only inside Zellij
   },
@@ -48,7 +43,6 @@ local defaults = {
   upgrade = {
     plugins = true, -- install, clean and update plugins within AstroNvim's pins
     tools = true, -- update the Mason tools
-    acp = true, -- update claude-agent-acp, only while features.ai is on
   },
 
   -- Plugins to turn off, by "owner/repo", including AstroNvim's own.
