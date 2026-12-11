@@ -1,0 +1,30 @@
+# Allowlist: everything is ignored unless it is named below. A new file has
+# to be added here on purpose before git sees it, so notes, logs and
+# machine-local files cannot slip into a commit.
+*
+
+!/.gitignore
+!/.github/
+!/.github/**
+
+!/init.lua
+!/lua/
+!/lua/**
+!/lazy-lock.json
+!/local.skel.lua
+
+!/justfile
+!/README.md
+!/GITHUB_RELEASE_POLICY.md
+!/LICENSE
+
+!/.stylua.toml
+!/selene.toml
+!/neovim.yml
+!/.luarc.json
+!/.neoconf.json
+
+# Machine-local settings, created from local.skel.lua by `just install`.
+/lua/local.lua
+/lua/**/*.log
+/lua/**/*.md

@@ -1,0 +1,56 @@
+name: Quality
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+env:
+  STYLUA_VERSION: v2.4.1
+  SELENE_VERSION: 0.30.1
+  GITLEAKS_VERSION: v8.30.1
+
+jobs:
+  check:
+    # The ruleset on main requires this job by name.
+    name: just check
+    runs-on: ubuntu-24.04
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # gitleaks scans the history of the pull request too.
+          fetch-depth: 0
+
+      - uses: taiki-e/install-action@b1bff72f9b577aab3eca17ec2d85fb5926c2c457 # v2.90.19
+        with:
+          tool: just
+
+      # Neovim runs LuaJIT, so the syntax check uses the Lua 5.1 compiler.
+      - name: Install luac
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq lua5.1
+
+      - name: Install stylua, selene and gitleaks
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          bin="$RUNNER_TEMP/bin"
+          mkdir -p "$bin"
+          cd "$RUNNER_TEMP"
+          gh release download "$STYLUA_VERSION" -R JohnnyMorganz/StyLua -p 'stylua-linux-x86_64.zip'
+          gh release download "$SELENE_VERSION" -R Kampfkarren/selene -p "selene-$SELENE_VERSION-linux.zip"
+          gh release download "$GITLEAKS_VERSION" -R gitleaks/gitleaks -p "gitleaks_${GITLEAKS_VERSION#v}_linux_x64.tar.gz"
+          unzip -q -o stylua-linux-x86_64.zip -d "$bin"
+          unzip -q -o "selene-$SELENE_VERSION-linux.zip" -d "$bin"
+          tar -xzf "gitleaks_${GITLEAKS_VERSION#v}_linux_x64.tar.gz" -C "$bin" gitleaks
+          chmod +x "$bin"/*
+          echo "$bin" >> "$GITHUB_PATH"
+
+      - name: Check
+        run: just check
