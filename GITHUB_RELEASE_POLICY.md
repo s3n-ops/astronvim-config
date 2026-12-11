@@ -13,8 +13,6 @@ This repository uses trunk-based development with squash merges.
 - A pull request must pass the `just check` status check before it merges.
   The check runs the `check` recipe from the `justfile`: stylua format
   check, selene lint, a Lua syntax check and a gitleaks secret scan.
-- Plugin updates are their own pull request: `just update`, then commit
-  `lazy-lock.json` alone.
 
 ## Pull request text
 

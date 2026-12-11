@@ -35,8 +35,8 @@ shows what is there and what is missing.
    ```
 
 3. Install. This links the clone to `~/.config/nvim`, creates
-   `lua/local.lua` and installs the plugins at the versions in
-   `lazy-lock.json`.
+   `lua/local.lua` and installs the plugins. AstroNvim pins the versions of
+   its own plugins.
 
    ```sh
    just install
@@ -64,7 +64,7 @@ shows what is there and what is missing.
 ```sh
 git clone https://github.com/s3n-ops/astronvim-config.git ~/.config/nvim
 cp ~/.config/nvim/local.skel.lua ~/.config/nvim/lua/local.lua
-nvim --headless "+Lazy! restore" +qa
+nvim --headless +qa
 nvim
 ```
 
@@ -99,17 +99,13 @@ over ACP) is off by default. The default adapter `claude_code` needs
 `PATH` and `CLAUDE_CODE_OAUTH_TOKEN` from `claude setup-token`. Other
 CodeCompanion ACP adapters work with `features.ai.adapter`, e.g. `codex`.
 
-Disabled plugins drop out of `lazy-lock.json` on `just update`. Update on a
-machine that disables nothing.
-
 ## Recipes
 
 | Recipe | What it does |
 |---|---|
 | `just install` | Link the config, create `lua/local.lua`, install plugins and tools |
 | `just doctor` | List required, recommended and language tools |
-| `just restore` | Set plugins to the versions in `lazy-lock.json` |
-| `just update` | Update plugins; commit `lazy-lock.json` afterwards |
+| `just update` | Update plugins within the versions AstroNvim pins |
 | `just check` | stylua, selene, Lua syntax check, gitleaks |
 | `just smoke` | Cold start in throwaway directories |
 | `just staging <dir> [ref]` | Install a commit in a bubblewrap sandbox, see below |

@@ -6,25 +6,25 @@ local settings = require "settings"
 ---@type LazySpec
 local specs = {}
 
-for _, name in ipairs(settings.disable) do
-  table.insert(specs, { name, enabled = false })
-end
-vim.list_extend(specs, settings.extra)
-
--- A name missing from lazy-lock.json is usually a typo. The spec is read more
--- than once, the guard keeps it to one message.
-if #settings.disable > 0 and not vim.g.local_disable_checked then
-  vim.g.local_disable_checked = true
-  local ok, lock = pcall(
-    function() return vim.json.decode(table.concat(vim.fn.readfile(vim.fn.stdpath "config" .. "/lazy-lock.json"), "\n")) end
-  )
-  if ok and type(lock) == "table" then
-    for _, name in ipairs(settings.disable) do
-      if lock[name:match "[^/]+$"] == nil then
-        vim.schedule(function() vim.notify("lua/local.lua: disable: unknown plugin " .. name, vim.log.levels.WARN) end)
-      end
+-- lazy.nvim calls `enabled` before it drops the plugin's fragments. A name
+-- that no other spec uses has only this fragment, which is usually a typo.
+-- The spec is read more than once, `vim.g` keeps it to one message per name.
+local function disabled(name)
+  return function()
+    local meta = require("lazy.core.config").spec.meta
+    local plugin = meta and meta.plugins[name:match "[^/]+$"]
+    local key = "local_disable_warned_" .. name:gsub("%W", "_")
+    if plugin and #plugin._.frags <= 1 and not vim.g[key] then
+      vim.g[key] = true
+      vim.schedule(function() vim.notify("lua/local.lua: disable: unknown plugin " .. name, vim.log.levels.WARN) end)
     end
+    return false
   end
 end
+
+for _, name in ipairs(settings.disable) do
+  table.insert(specs, { name, enabled = disabled(name) })
+end
+vim.list_extend(specs, settings.extra)
 
 return specs
