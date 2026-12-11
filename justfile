@@ -63,6 +63,13 @@ install:
 update:
     NVIM_APPNAME="{{ appname }}" nvim --headless "+Lazy! update" +qa
 
+# pnpm takes only releases older than a week (10080 minutes) and does not
+# run build scripts of dependencies. See README, AI assistant.
+# Optional: install claude-agent-acp for features.ai.
+install-acp:
+    @command -v pnpm >/dev/null || { echo "pnpm not found. Install pnpm first." >&2; exit 1; }
+    pnpm add -g @agentclientprotocol/claude-agent-acp --config.minimum-release-age=10080
+
 # Show which required and optional tools are present. Reports, never fails on a missing language tool.
 doctor:
     #!/usr/bin/env bash

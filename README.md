@@ -95,9 +95,14 @@ return {
 
 The AI assistant ([CodeCompanion](https://github.com/olimorris/codecompanion.nvim)
 over ACP) is off by default. The default adapter `claude_code` needs
-[claude-agent-acp](https://github.com/zed-industries/claude-agent-acp) on
+[claude-agent-acp](https://github.com/agentclientprotocol/claude-agent-acp) on
 `PATH` and `CLAUDE_CODE_OAUTH_TOKEN` from `claude setup-token`. Other
 CodeCompanion ACP adapters work with `features.ai.adapter`, e.g. `codex`.
+
+`just install-acp` installs claude-agent-acp with [pnpm](https://pnpm.io). It takes only
+releases older than a week and runs no build scripts of dependencies, which
+keeps out most supply chain attacks on fresh releases. npm has no such age
+limit, and the standalone release archives carry no attestation to verify.
 
 ## Recipes
 
@@ -106,6 +111,7 @@ CodeCompanion ACP adapters work with `features.ai.adapter`, e.g. `codex`.
 | `just install` | Link the config, create `lua/local.lua`, install plugins and tools |
 | `just doctor` | List required, recommended and language tools |
 | `just update` | Update plugins within the versions AstroNvim pins |
+| `just install-acp` | Optional: claude-agent-acp for the AI assistant, via pnpm |
 | `just check` | stylua, selene, Lua syntax check, gitleaks |
 | `just smoke` | Cold start in throwaway directories |
 | `just staging <dir> [ref]` | Install a commit in a bubblewrap sandbox, see below |
