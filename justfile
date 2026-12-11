@@ -63,15 +63,50 @@ install:
 update:
     NVIM_APPNAME="{{ appname }}" nvim --headless "+Lazy! update" +qa
 
-# `git pull --ff-only` stops on local changes instead of merging. The steps
-# after it are read from lua/settings.lua, which applies lua/local.lua with
-# its checks; --clean keeps the plugins from loading for that.
-# Pull this clone, then update plugins and tools.
+# GitHub signs the squash merges on main with its web-flow key. Every new
+# commit must carry a valid signature by that key, checked in a throwaway
+# keyring, before anything is merged. The fingerprint is the one of the
+# clone before the pull. If GitHub changes its key, pull once by hand after
+# the pull request that changes it here.
+github_signer := "968479A1AFF927E37D1A566BB5690EEEBB952194"
+
+# The merge is fast-forward only and stops instead of merging local changes.
+# just read this file before the pull, so the steps run from the pulled
+# file: a change to them takes effect in the same run.
+# Pull commits signed by GitHub, then update plugins and tools.
 upgrade:
     #!/usr/bin/env bash
     set -euo pipefail
     cd '{{ justfile_directory() }}'
-    git pull --ff-only
+    command -v gpg >/dev/null || { echo "gpg not found. It checks the signatures of pulled commits." >&2; exit 1; }
+    git fetch --quiet
+    new="$(git rev-list --reverse HEAD..@{upstream})"
+    if [[ -n "$new" ]]; then
+        gnupg="$(mktemp -d)"
+        cleanup() { GNUPGHOME="$gnupg" gpgconf --kill all 2>/dev/null || true; rm -rf "$gnupg"; }
+        trap cleanup EXIT
+        curl -fsSL https://github.com/web-flow.gpg | GNUPGHOME="$gnupg" gpg --quiet --import 2>/dev/null
+        for commit in $new; do
+            if ! GNUPGHOME="$gnupg" git verify-commit --raw "$commit" 2>&1 \
+                | grep -q '^\[GNUPG:\] VALIDSIG .* {{ github_signer }}$'; then
+                echo "Not signed by GitHub: $(git log -1 --format='%h %s' "$commit")" >&2
+                echo "Nothing was merged." >&2
+                exit 1
+            fi
+        done
+        echo "$(wc -w <<<"$new") new commit(s), all signed by GitHub."
+        cleanup
+        trap - EXIT
+    fi
+    git merge --ff-only @{upstream}
+    exec just --justfile '{{ justfile() }}' _upgrade-steps
+
+# The steps are read from lua/settings.lua, which applies lua/local.lua with
+# its checks; --clean keeps the plugins from loading for that.
+_upgrade-steps:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    cd '{{ justfile_directory() }}'
     plugins=false tools=false
     while IFS='=' read -r key value; do
         case "$key=$value" in

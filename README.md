@@ -101,9 +101,11 @@ From any directory, through the link that `just install` made:
 just -f ~/.config/nvim/justfile upgrade
 ```
 
-It runs `git pull --ff-only` in the clone and stops there if the pull cannot
-fast-forward. Then it runs the steps switched on in `lua/local.lua`, all on
-by default:
+It fetches the clone's branch and merges only if every new commit carries a
+valid signature by GitHub's web-flow key, which signs the squash merges on
+`main`; this needs `gpg`. Otherwise, or if the merge cannot fast-forward, it
+stops before anything changes. Then it runs the steps switched on in
+`lua/local.lua`, all on by default:
 
 ```lua
 return {
@@ -120,7 +122,7 @@ and `tools` updates the Mason tools.
 |---|---|
 | `just install` | Link the config, create `lua/local.lua`, install plugins and tools |
 | `just doctor` | List required, recommended and language tools |
-| `just upgrade` | `git pull`, then update plugins and tools |
+| `just upgrade` | Pull signed commits, then update plugins and tools |
 | `just update` | Update plugins within the versions AstroNvim pins |
 | `just check` | stylua, selene, Lua syntax check, gitleaks |
 | `just smoke` | Cold start in throwaway directories |
