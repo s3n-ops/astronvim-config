@@ -26,8 +26,8 @@ shows what is there and what is missing.
 2. Clone the repository.
 
    ```sh
-   git clone https://github.com/s3n-ops/astronvim-config.git ~/Projects/astronvim-config
-   cd ~/Projects/astronvim-config
+   git clone https://github.com/s3n-ops/astronvim-config.git ~/.local/src/astronvim-config
+   cd ~/.local/src/astronvim-config
    ```
 
 3. Install. This links the clone to `~/.config/nvim`, creates
