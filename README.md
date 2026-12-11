@@ -16,6 +16,10 @@ shows what is there and what is missing.
    shows the icons.
 
    ```sh
+   # openSUSE Tumbleweed
+   sudo zypper install neovim git gcc make curl tar unzip ripgrep fd just lazygit
+   # Omarchy and Arch
+   sudo pacman -S --needed neovim git base-devel curl tar unzip ripgrep fd just lazygit
    # Debian or Ubuntu. Their nvim package is often older than 0.12;
    # take it from the Neovim releases page then.
    sudo apt install git build-essential curl tar unzip ripgrep fd-find just
